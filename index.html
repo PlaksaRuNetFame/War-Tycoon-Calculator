@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="mono">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2DICE</title>
+  <script src="https://unpkg.com"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg-main: #09090b;
+      --bg-card: #111114;
+      --bg-card-hover: #18181c;
+      --bg-input: #0d0d10;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent: #ffffff;
+      --accent-text: #09090b;
+      --r-mythic: #ef4444;
+      --r-legendary: #f59e0b;
+      --r-epic: #a855f7;
+      --r-rare: #3b82f6;
+      --r-common: #71717a;
+    }
+    [data-theme="ice"] {
+      --bg-main: #060b14;
+      --bg-card: #0c1424;
+      --bg-card-hover: #111d33;
+      --bg-input: #080f1c;
+      --border: #1e293b;
+      --border-strong: #38bdf8;
+      --text-main: #f0f9ff;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-text: #060b14;
+    }
+
+    [data-theme="tactical"] {
+      --bg-main: #080c0a;
+      --bg-card: #0f1612;
+      --bg-card-hover: #16211b;
+      --bg-input: #0a100d;
+      --border: #1f2e25;
+      --border-strong: #10b981;
+      --text-main: #ecfdf5;
+      --text-muted: #8ca396;
+      --accent: #10b981;
+      --accent-text: #052e16;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f4f4f5;
+      --bg-card: #ffffff;
+      --bg-card-hover: #fafafa;
+      --bg-input: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #18181b;
+      --text-main: #09090b;
+      --text-muted: #52525b;
+      --accent: #18181b;
+      --accent-text: #ffffff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-main) 88%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 68px;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .hero {
+      padding: 36px 0 28px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.4s ease;
+    }
+
+    .hero-tag {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: inline-block;
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 680px;
+      font-size: 0.95rem;
+    }
+
+    .editor-bar {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--accent);
+      background: var(--bg-card);
+      border-radius: 8px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: popIn 0.2s ease;
+    }
+
+    .editor-bar.active {
+      display: flex;
+    }
+    .trade-section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.45s ease;
+    }
+
+    .trade-grid {
+      display: grid;
+      grid-template-columns: 1fr 260px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .trade-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trade-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+      transition: border-color 0.2s ease;
+    }
+
+    .trade-box:hover {
+      border-color: var(--border-strong);
+    }
+
+    .trade-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .trade-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      flex-grow: 1;
+    }
+    .trade-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      animation: popIn 0.18s ease;
+    }
+
+    .trade-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .trade-row-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .trade-row-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trade-row-price {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .qty-btn:active {
+      transform: scale(0.9);
+    }
+
+    .trade-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .medal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #f59e0b;
+    }
+    .trade-verdict {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .verdict-status {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    .verdict-win {
+      color: #22c55e;
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.08);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.12);
+    }
+
+    .verdict-lose {
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.08);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.12);
+    }
+
+    .verdict-fair {
+      color: var(--text-main);
+    }
+
+    .catalog-section {
+      padding: 28px 0 64px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .search-box {
+      position: relative;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding-left: 34px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.25s ease backwards;
+      will-change: transform;
+    }
+
+    .card:hover {
+      border-color: var(--rarity-color, var(--border-strong));
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--rarity-color, #000) 35%, transparent);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--rarity-color, var(--border));
+    }
+
+    .rarity-mythic { --rarity-color: var(--r-mythic); }
+    .rarity-legendary { --rarity-color: var(--r-legendary); }
+    .rarity-epic { --rarity-color: var(--r-epic); }
+    .rarity-rare { --rarity-color: var(--r-rare); }
+    .rarity-common { --rarity-color: var(--r-common); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.72rem;
+    }
+
+    .card-type {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .card-rarity-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      color: var(--rarity-color);
+      border: 1px solid var(--rarity-color);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .card-media {
+      width: 100%;
+      height: 125px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .card-media img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.06);
+    }
+
+    .no-icon-box {
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 4px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .card-price-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .card-price-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f59e0b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .card-actions .btn {
+      padding: 7px 8px;
+      font-size: 0.78rem;
+    }
+
+    .edit-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edit-fields label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .edit-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+    }
+
+    .lang-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .lang-modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 28px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.25s ease;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <i data-lucide="crosshair"></i>
+        <span id="site-title">2DICE</span>
+        <span class="brand-badge">War Tycoon</span>
+      </div>
+
+      <div class="nav-controls">
+        <button class="btn" id="lang-toggle-btn">RU / EN</button>
+
+        <select id="theme-select">
+          <option value="mono" data-i18n="theme_mono">Тема: Монохром</option>
+          <option value="ice" data-i18n="theme_ice">Тема: Холодный неон</option>
+          <option value="tactical" data-i18n="theme_tactical">Тема: Тактический</option>
+          <option value="light" data-i18n="theme_light">Тема: Светлая</option>
+        </select>
+
+        <button class="btn" id="toggle-editor-btn">
+          <i data-lucide="sliders-horizontal" style="width:16px;height:16px;"></i>
+          <span data-i18n="editor_btn">Режим редактора</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-tag" data-i18n="hero_tag">Средние рыночные цены в медалях • Сравнение трейдов • Редактор без кода</div>
+      <h1 data-i18n="hero_title">2DICE — Калькулятор War Tycoon</h1>
+      <p data-i18n="hero_desc">Добавляйте технику и оружие в обе стороны обмена, чтобы оценить выгоду сделки, или редактируйте любые цены в один клик.</p>
+
+      <div class="editor-bar" id="editor-bar">
+        <div>
+          <strong data-i18n="editor_active">Режим редактора активен</strong>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="editor_hint">
+            Изменения сохраняются автоматически. Чтобы сохранить их в файл, нажмите «Скачать config.js» и замените старый файл в папке.
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="add-item-btn">
+            <i data-lucide="plus" style="width:16px;height:16px;"></i> <span data-i18n="add_item">Добавить предмет</span>
+          </button>
+          <button class="btn" id="export-config-btn">
+            <i data-lucide="download" style="width:16px;height:16px;"></i> <span data-i18n="download_cfg">Скачать config.js</span>
+          </button>
+          <button class="btn btn-danger" id="reset-config-btn">
+            <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i> <span data-i18n="reset_cfg">Сбросить к базе</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="trade-section">
+    <div class="container">
+      <div class="trade-grid">
+        <div class="trade-box">
+          <div>
+            <div class="trade-box-header">
+              <strong data-i18n="your_offer">Ваше предложение (Отдаёте)</strong>
+              <button class="btn" style="padding:4px 8px;font-size:0.75rem;" onclick="clearSide('you')" data-i18n="clear">Очистить</button>
+            </div>
+            <div class="trade-items" id="you-list"></div>
+          </div>
+          <div class="trade-total">
+            <span data-i18n="total">Итого:</span>
+            <span class="medal-badge" id="you-total">~0 🏅</span>
+          </div>
+        </div>
+
+        <div class="trade-verdict">
+          <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;" data-i18n="trade_result">Результат сделки</span>
+          <div class="verdict-status verdict-fair" id="verdict-badge">FAIR</div>
+          <div style="font-size:0.88rem;color:var(--text-muted);" id="verdict-diff">Разница: ~0 🏅</div>
+          <button class="btn" style="margin-top:6px;width:100%;" onclick="clearAllSides()">
+            <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i> <span data-i18n="reset_trade">Сбросить обмен</span>
+          </button>
+        </div>
+
+        <div class="trade-box">
+          <div>
+            <div class="trade-box-header">
+              <strong data-i18n="their_offer">Его предложение (Получаете)</strong>
+              <button class="btn" style="padding:4px 8px;font-size:0.75rem;" onclick="clearSide('them')" data-i18n="clear">Очистить</button>
+            </div>
+            <div class="trade-items" id="them-list"></div>
+          </div>
+          <div class="trade-total">
+            <span data-i18n="total">Итого:</span>
+            <span class="medal-badge" id="them-total">~0 🏅</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container catalog-section">
+    <div class="toolbar">
+      <div class="filter-group" id="rarity-tabs">
+        <button class="tab active" data-rarity="all" id="tab-all">Все (55)</button>
+        <button class="tab" data-rarity="Mythic">Mythic</button>
+        <button class="tab" data-rarity="Legendary">Legendary</button>
+        <button class="tab" data-rarity="Epic">Epic</button>
+        <button class="tab" data-rarity="Rare">Rare</button>
+        <button class="tab" data-rarity="Common">Common</button>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <select id="category-select">
+          <option value="all" data-i18n="all_types">Все типы</option>
+          <option value="vehicle" data-i18n="cat_vehicle">Техника (Vehicle)</option>
+          <option value="weapon" data-i18n="cat_weapon">Оружие (Weapon)</option>
+        </select>
+
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="search-input" placeholder="Поиск по названию..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="items-grid"></div>
+  </main>
+
+  <footer class="container">
+    <span>2DICE • War Tycoon Value & Trade Calculator</span>
+    <span data-i18n="footer_note">Все цены указаны как средние рыночные (~) в медалях</span>
+  </footer>
+  <script>
+    const STORAGE_KEY = "2dice_wt_data_v1";
+    const THEME_KEY = "2dice_wt_theme_v1";
+    const LANG_KEY = "2dice_wt_lang_v1";
+
+    const I18N = {
+      ru: {
+        theme_mono: "Тема: Монохром",
+        theme_ice: "Тема: Холодный неон",
+        theme_tactical: "Тема: Тактический",
+        theme_light: "Тема: Светлая",
+        editor_btn: "Режим редактора",
+        hero_tag: "Средние рыночные цены в медалях • Сравнение трейдов • Редактор без кода",
+        hero_title: "2DICE — Калькулятор War Tycoon",
+        hero_desc: "Добавляйте технику и оружие в обе стороны обмена, чтобы оценить выгоду сделки, или редактируйте любые цены в один клик.",
+        editor_active: "Режим редактора активен",
+        editor_hint: "Изменения сохраняются автоматически. Чтобы сохранить их в файл, нажмите «Скачать config.js» и замените старый файл в папке.",
+        add_item: "Добавить предмет",
+        download_cfg: "Скачать config.js",
+        reset_cfg: "Сбросить к базе",
+        your_offer: "Ваше предложение (Отдаёте)",
+        their_offer: "Его предложение (Получаете)",
+        clear: "Очистить",
+        total: "Итого:",
+        trade_result: "Результат сделки",
+        reset_trade: "Сбросить обмен",
+        all_items: "Все",
+        all_types: "Все типы",
+        cat_vehicle: "Техника (Vehicle)",
+        cat_weapon: "Оружие (Weapon)",
+        search_ph: "Поиск по названию...",
+        footer_note: "Все цены указаны как средние рыночные (~) в медалях",
+        not_found: "Ничего не найдено. Попробуйте изменить фильтры.",
+        avg_price: "Средняя цена",
+        give_btn: "+ Отдаю",
+        receive_btn: "+ Получаю",
+        del_btn: "Удалить",
+        lbl_name: "Название",
+        lbl_price: "Цена (медали)",
+        lbl_plus: "Плюс (+)",
+        opt_no: "Нет",
+        opt_yes: "Да (+)",
+        lbl_rarity: "Редкость",
+        lbl_type: "Тип",
+        lbl_icon: "Путь к иконке",
+        pick_file: "Выбрать файл из папки",
+        empty_trade: "Пусто. Нажмите «+ Отдаю» или «+ Получаю» на карточках ниже.",
+        diff_zero: "Разница: ~0 🏅",
+        win_badge: "WIN (Выгода)",
+        win_diff: "В плюс на ~",
+        lose_badge: "LOSE (Переплата)",
+        lose_diff: "В минус на ~",
+        fair_badge: "FAIR (Равный)",
+        confirm_reset: "Сбросить все изменения к исходному файлу config.js?",
+        new_item: "Новый предмет"
+      },
+      en: {
+        theme_mono: "Theme: Monochrome",
+        theme_ice: "Theme: Cold Neon",
+        theme_tactical: "Theme: Tactical",
+        theme_light: "Theme: Light",
+        editor_btn: "Editor Mode",
+        hero_tag: "Average market prices in medals • Trade comparison • No-code editor",
+        hero_title: "2DICE — War Tycoon Calculator",
+        hero_desc: "Add vehicles and weapons to both sides of the trade to evaluate deal value, or edit any prices in one click.",
+        editor_active: "Editor Mode Active",
+        editor_hint: "Changes are saved automatically. To save them to a file, click «Download config.js» and replace the old file in the folder.",
+        add_item: "Add Item",
+        download_cfg: "Download config.js",
+        reset_cfg: "Reset to Default",
+        your_offer: "Your Offer (Giving)",
+        their_offer: "Their Offer (Receiving)",
+        clear: "Clear",
+        total: "Total:",
+        trade_result: "Trade Result",
+        reset_trade: "Reset Trade",
+        all_items: "All",
+        all_types: "All Types",
+        cat_vehicle: "Vehicle",
+        cat_weapon: "Weapon",
+        search_ph: "Search by name...",
+        footer_note: "All prices are listed as average market values (~) in medals",
+        not_found: "Nothing found. Try changing filters.",
+        avg_price: "Average price",
+        give_btn: "+ Give",
+        receive_btn: "+ Receive",
+        del_btn: "Delete",
+        lbl_name: "Name",
+        lbl_price: "Price (medals)",
+        lbl_plus: "Plus (+)",
+        opt_no: "No",
+        opt_yes: "Yes (+)",
+        lbl_rarity: "Rarity",
+        lbl_type: "Type",
+        lbl_icon: "Icon path",
+        pick_file: "Choose file from folder",
+        empty_trade: "Empty. Click «+ Give» or «+ Receive» on the cards below.",
+        diff_zero: "Difference: ~0 🏅",
+        win_badge: "WIN (Profit)",
+        win_diff: "Profit of ~",
+        lose_badge: "LOSE (Overpay)",
+        lose_diff: "Overpay of ~",
+        fair_badge: "FAIR (Equal)",
+        confirm_reset: "Reset all changes to the original config.js file?",
+        new_item: "New Item"
+      }
+    };
+    let currentLang = localStorage.getItem(LANG_KEY) || "ru";
+    const CATEGORY_LABELS = { vehicle: "Vehicle", weapon: "Weapon" };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(window.APP_CONFIG));
+    }
+
+    let appData = loadState();
+    let offerYou = {};
+    let offerThem = {};
+    let currentRarity = "all";
+    let currentCategory = "all";
+    let searchQuery = "";
+    let isEditorMode = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function formatPrice(price, plus) {
+      const locale = currentLang === "en" ? "en-US" : "ru-RU";
+      const formatted = Number(price || 0).toLocaleString(locale);
+      return `~${formatted}${plus ? "+" : ""}`;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.getElementById("search-input").placeholder = t("search_ph");
+      document.getElementById("lang-toggle-btn").textContent = lang === "en" ? "EN" : "RU";
+      document.getElementById("tab-all").textContent = `${t("all_items")} (${appData.items.length})`;
+      renderGrid();
+      renderTrades();
+    }
+
+    const themeSelect = document.getElementById("theme-select");
+    const savedTheme = localStorage.getItem(THEME_KEY) || "mono";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeSelect.value = savedTheme;
+
+    themeSelect.addEventListener("change", (e) => {
+      document.documentElement.setAttribute("data-theme", e.target.value);
+      localStorage.setItem(THEME_KEY, e.target.value);
+    });
+    function renderGrid() {
+      const grid = document.getElementById("items-grid");
+      const frag = document.createDocumentFragment();
+      document.getElementById("tab-all").textContent = `${t("all_items")} (${appData.items.length})`;
+
+      const filtered = appData.items.filter((item) => {
+        const matchRarity = currentRarity === "all" || item.rarity.toLowerCase() === currentRarity.toLowerCase();
+        const matchCat = currentCategory === "all" || item.category === currentCategory;
+        const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchRarity && matchCat && matchSearch;
+      });
+
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">${t("not_found")}</div>`;
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const rarityLower = (item.rarity || "common").toLowerCase();
+        const card = document.createElement("div");
+        card.className = `card rarity-${rarityLower}`;
+        card.style.animationDelay = `${Math.min(idx * 15, 250)}ms`;
+
+        if (!isEditorMode) {
+          const hasImage = item.image && item.image.trim() !== "" && item.image !== "NO ICON";
+          const mediaHtml = hasImage
+            ? `<img loading="lazy" src="${item.image}" alt="${item.name}" onerror="this.outerHTML='<div class=\\'no-icon-box\\'>NO ICON</div>'" />`
+            : `<div class="no-icon-box">NO ICON</div>`;
+
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <span class="card-type">${CATEGORY_LABELS[item.category] || "Item"}</span>
+                <span class="card-rarity-badge">${item.rarity}</span>
+              </div>
+              <div class="card-media">${mediaHtml}</div>
+              <div class="card-title">${item.name}</div>
+            </div>
+            <div>
+              <div class="card-price-row">
+                <span class="card-price-label">${t("avg_price")}</span>
+                <span class="card-price-val">${formatPrice(item.price, item.plus)} 🏅</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn" onclick="addOffer('you', ${item.id})">${t("give_btn")}</button>
+                <button class="btn btn-primary" onclick="addOffer('them', ${item.id})">${t("receive_btn")}</button>
+              </div>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="edit-fields">
+              <div class="card-top">
+                <span class="card-type">ID: ${item.id}</span>
+                <button class="btn btn-danger" style="padding:2px 8px;font-size:0.72rem;" onclick="deleteItem(${item.id})">${t("del_btn")}</button>
+              </div>
+              <label>${t("lbl_name")}
+                <input type="text" value="${item.name}" onchange="updateItem(${item.id}, 'name', this.value)" />
+              </label>
+              <div class="edit-row">
+                <label>${t("lbl_price")}
+                  <input type="number" value="${item.price}" onchange="updateItem(${item.id}, 'price', Number(this.value))" />
+                </label>
+                <label>${t("lbl_plus")}
+                  <select onchange="updateItem(${item.id}, 'plus', this.value === 'true')">
+                    <option value="false" ${!item.plus ? "selected" : ""}>${t("opt_no")}</option>
+                    <option value="true" ${item.plus ? "selected" : ""}>${t("opt_yes")}</option>
+                  </select>
+                </label>
+              </div>
+              <div class="edit-row">
+                <label>${t("lbl_rarity")}
+                  <select onchange="updateItem(${item.id}, 'rarity', this.value)">
+                    <option value="Mythic" ${rarityLower === "mythic" ? "selected" : ""}>Mythic</option>
+                    <option value="Legendary" ${rarityLower === "legendary" ? "selected" : ""}>Legendary</option>
+                    <option value="Epic" ${rarityLower === "epic" ? "selected" : ""}>Epic</option>
+                    <option value="Rare" ${rarityLower === "rare" ? "selected" : ""}>Rare</option>
+                    <option value="Common" ${rarityLower === "common" ? "selected" : ""}>Common</option>
+                  </select>
+                </label>
+                <label>${t("lbl_type")}
+                  <select onchange="updateItem(${item.id}, 'category', this.value)">
+                    <option value="vehicle" ${item.category === "vehicle" ? "selected" : ""}>Vehicle</option>
+                    <option value="weapon" ${item.category === "weapon" ? "selected" : ""}>Weapon</option>
+                  </select>
+                </label>
+              </div>
+              <label>${t("lbl_icon")}
+                <input type="text" id="img-input-${item.id}" placeholder="icons/Name.png" value="${item.image || ""}" onchange="updateItem(${item.id}, 'image', this.value)" />
+              </label>
+              <label class="btn" style="font-size:0.75rem;padding:5px;text-align:center;">
+                ${t("pick_file")}
+                <input type="file" accept="image/*" style="display:none;" onchange="pickLocalFile(${item.id}, this)" />
+              </label>
+            </div>
+          `;
+        }
+        frag.appendChild(card);
+      });
+
+      grid.appendChild(frag);
+      if (window.lucide) lucide.createIcons();
+    }
+    window.updateItem = function (id, field, value) {
+      const item = appData.items.find((i) => i.id === id);
+      if (item) {
+        item[field] = value;
+        saveState();
+        renderTrades();
+      }
+    };
+
+    window.pickLocalFile = function (id, input) {
+      if (input.files && input.files[0]) {
+        const path = `icons/${input.files[0].name}`;
+        updateItem(id, "image", path);
+        const textInput = document.getElementById(`img-input-${id}`);
+        if (textInput) textInput.value = path;
+      }
+    };
+
+    window.deleteItem = function (id) {
+      appData.items = appData.items.filter((i) => i.id !== id);
+      delete offerYou[id];
+      delete offerThem[id];
+      saveState();
+      renderGrid();
+      renderTrades();
+    };
+
+    document.getElementById("add-item-btn").addEventListener("click", () => {
+      const newId = appData.items.length ? Math.max(...appData.items.map((i) => i.id)) + 1 : 1;
+      appData.items.unshift({
+        id: newId,
+        name: t("new_item"),
+        category: "vehicle",
+        rarity: "Legendary",
+        price: 500,
+        plus: false,
+        image: ""
+      });
+      saveState();
+      renderGrid();
+    });
+
+    document.getElementById("toggle-editor-btn").addEventListener("click", () => {
+      isEditorMode = !isEditorMode;
+      document.getElementById("editor-bar").classList.toggle("active", isEditorMode);
+      renderGrid();
+    });
+
+    document.getElementById("reset-config-btn").addEventListener("click", () => {
+      if (confirm(t("confirm_reset"))) {
+        localStorage.removeItem(STORAGE_KEY);
+        appData = JSON.parse(JSON.stringify(window.APP_CONFIG));
+        renderGrid();
+        renderTrades();
+      }
+    });
+
+    document.getElementById("export-config-btn").addEventListener("click", () => {
+      const fileContent = "window.APP_CONFIG = " + JSON.stringify(appData, null, 2) + ";\n";
+      const blob = new Blob([fileContent], { type: "application/javascript" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "config.js";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    window.addOffer = function (side, id) {
+      const target = side === "you" ? offerYou : offerThem;
+      target[id] = (target[id] || 0) + 1;
+      renderTrades();
+    };
+
+    window.changeOfferQty = function (side, id, delta) {
+      const target = side === "you" ? offerYou : offerThem;
+      if (!target[id]) return;
+      target[id] += delta;
+      if (target[id] <= 0) delete target[id];
+      renderTrades();
+    };
+
+    window.clearSide = function (side) {
+      if (side === "you") offerYou = {};
+      else offerThem = {};
+      renderTrades();
+    };
+
+    window.clearAllSides = function () {
+      offerYou = {};
+      offerThem = {};
+      renderTrades();
+    };
+    function renderSideList(side, offerObj, listElId, totalElId) {
+      const listEl = document.getElementById(listElId);
+      const entries = Object.entries(offerObj);
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${t("empty_trade")}</div>`;
+        document.getElementById(totalElId).textContent = "~0 🏅";
+        return { sum: 0, hasPlus: false };
+      }
+
+      listEl.innerHTML = "";
+      let sum = 0;
+      let hasPlus = false;
+
+      entries.forEach(([idStr, qty]) => {
+        const item = appData.items.find((i) => i.id === Number(idStr));
+        if (!item) return;
+
+        sum += (item.price || 0) * qty;
+        if (item.plus) hasPlus = true;
+
+        const hasImage = item.image && item.image.trim() !== "" && item.image !== "NO ICON";
+        const thumbHtml = hasImage
+          ? `<img class="trade-row-thumb" src="${item.image}" alt="" onerror="this.style.display='none'" />`
+          : "";
+
+        const row = document.createElement("div");
+        row.className = "trade-row";
+        row.innerHTML = `
+          <div class="trade-row-left">
+            ${thumbHtml}
+            <div style="min-width:0;">
+              <div class="trade-row-name">${item.name}</div>
+              <div class="trade-row-price">${formatPrice(item.price, item.plus)} 🏅 × ${qty}</div>
+            </div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeOfferQty('${side}', ${item.id}, -1)">-</button>
+            <span>${qty}</span>
+            <button class="qty-btn" onclick="changeOfferQty('${side}', ${item.id}, 1)">+</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.getElementById(totalElId).textContent = `${formatPrice(sum, hasPlus)} 🏅`;
+      return { sum, hasPlus };
+    }
+
+    function renderTrades() {
+      const youRes = renderSideList("you", offerYou, "you-list", "you-total");
+      const themRes = renderSideList("them", offerThem, "them-list", "them-total");
+      const locale = currentLang === "en" ? "en-US" : "ru-RU";
+
+      const diff = themRes.sum - youRes.sum;
+      const badge = document.getElementById("verdict-badge");
+      const diffEl = document.getElementById("verdict-diff");
+
+      badge.className = "verdict-status";
+
+      if (youRes.sum === 0 && themRes.sum === 0) {
+        badge.textContent = "FAIR";
+        badge.classList.add("verdict-fair");
+        diffEl.textContent = t("diff_zero");
+      } else if (diff > 0) {
+        badge.textContent = t("win_badge");
+        badge.classList.add("verdict-win");
+        diffEl.textContent = `${t("win_diff")}${diff.toLocaleString(locale)} 🏅`;
+      } else if (diff < 0) {
+        badge.textContent = t("lose_badge");
+        badge.classList.add("verdict-lose");
+        diffEl.textContent = `${t("lose_diff")}${Math.abs(diff).toLocaleString(locale)} 🏅`;
+      } else {
+        badge.textContent = t("fair_badge");
+        badge.classList.add("verdict-fair");
+        diffEl.textContent = t("diff_zero");
+      }
+    }
+
+    document.getElementById("rarity-tabs").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("tab")) return;
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      e.target.classList.add("active");
+      currentRarity = e.target.dataset.rarity;
+      renderGrid();
+    });
+
+    document.getElementById("category-select").addEventListener("change", (e) => {
+      currentCategory = e.target.value;
+      renderGrid();
+    });
+
+    let searchTimer;
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchQuery = e.target.value;
+        renderGrid();
+      }, 120);
+    });
+
+    document.getElementById("lang-toggle-btn").addEventListener("click", () => {
+      applyLanguage(currentLang === "en" ? "ru" : "en");
+    });
+
+    if (!localStorage.getItem(LANG_KEY)) {
+      const overlay = document.createElement("div");
+      overlay.className = "lang-modal-overlay";
+      overlay.innerHTML = `
+        <div class="lang-modal-box">
+          <div style="font-size:1.25rem;font-weight:800;margin-bottom:6px;color:var(--text-main);">Choose Language / Выберите язык</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:20px;">2DICE — War Tycoon Calculator</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button id="modal-en" class="btn btn-primary" style="padding:12px;font-size:0.95rem;">English</button>
+            <button id="modal-ru" class="btn" style="padding:12px;font-size:0.95rem;">Русский</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.getElementById("modal-en").onclick = () => {
+        overlay.remove();
+        applyLanguage("en");
+      };
+      document.getElementById("modal-ru").onclick = () => {
+        overlay.remove();
+        applyLanguage("ru");
+      };
+    }
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
